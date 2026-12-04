@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6인 펜션 후보 비교</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--tx:#1d1d1b;--sub:#6b6a66;--line:#e5e3dd;--pt:#2f6f5e;--warn:#b4531f}
+@media(prefers-color-scheme:dark){:root{--bg:#161614;--card:#222220;--tx:#f0efea;--sub:#a3a29c;--line:#34332f;--pt:#6fc3a9;--warn:#f0985f}}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+header{padding:28px 16px 8px;max-width:1100px;margin:auto}
+h1{margin:0 0 4px;font-size:24px}
+header p{margin:0;color:var(--sub);font-size:14px}
+main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.main{position:relative;aspect-ratio:4/3;background:var(--line);cursor:zoom-in}
+.main img{width:100%;height:100%;object-fit:cover;display:block}
+.num{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.65);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.thumbs{display:flex;gap:6px;padding:8px;overflow-x:auto}
+.thumbs img{width:56px;height:56px;object-fit:cover;border-radius:8px;cursor:pointer;opacity:.6;flex:none}
+.thumbs img.on{opacity:1;outline:2px solid var(--pt)}
+.body{padding:4px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body h2{margin:0;font-size:18px}
+.meta{font-size:13px;color:var(--sub)}
+.rate{color:var(--pt);font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+ul{margin:0;padding-left:18px;font-size:13.5px}
+.warn{color:var(--warn)}
+a.btn{margin-top:auto;display:block;text-align:center;text-decoration:none;background:var(--pt);color:#fff;font-weight:600;padding:10px;border-radius:10px}
+@media(prefers-color-scheme:dark){a.btn{color:#10201b}}
+.noimg{display:flex;align-items:center;justify-content:center;height:100%;color:var(--sub);font-size:14px;text-align:center;padding:16px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:9}
+#lb.show{display:flex}
+#lb img{max-width:96vw;max-height:92vh}
+footer{max-width:1100px;margin:auto;padding:8px 16px 32px;font-size:12px;color:var(--sub)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏡 6인 펜션 후보</h1>
+  <p>12/25 ~ 12/27 · 2박 · 게스트 6명 기준 · 사진을 누르면 크게 볼 수 있어요</p>
+</header>
+<main id="list"></main>
+<footer>사진·정보는 각 에어비앤비/네이버 페이지 기준이며, 요금과 예약 가능 여부는 링크에서 꼭 확인하세요.</footer>
+<div id="lb"><img alt=""></div>
+<script>
+const B="https://a0.muscache.com/im/pictures/";
+const D="?im_w=720";
+const rooms=[
+{n:1,name:"윤정이네",region:"강화도",link:"https://map.naver.com/p/entry/place/3901566198",btn:"네이버 지도에서 보기",
+ imgs:[],note:"네이버 지도는 자동 수집이 막혀 사진을 가져오지 못했어요. 링크에서 확인해 주세요.",tags:["네이버 플레이스"],pts:[]},
+{n:2,name:"고요한아침",region:"가평",rating:"4.94",rev:272,link:"https://www.airbnb.co.kr/rooms/51177039?check_in=2026-12-25&check_out=2026-12-27&adults=6",
+ tags:["침실 3","욕실 2","최대 8명","사우나","실내 벽난로"],
+ pts:["기본 4인, 초과 시 1인당 3만원","바베큐·불멍·벽난로 각 3만원","500평 정원, 별도 바베큐장(화장실 포함)","슈퍼호스트"],
+ imgs:["hosting/Hosting-51177039/original/ace341df-cba6-4ead-8d05-10048ae61e1e.jpeg","hosting/Hosting-51177039/original/2098e960-aa0a-4fd7-8cdc-15bddc075498.jpeg","hosting/Hosting-51177039/original/731266bc-34fa-4cc3-b8f3-1a2b110b3f24.jpeg","hosting/Hosting-51177039/original/69589484-901c-4300-a639-3a2dce29c857.jpeg","7e381edc-32cc-4e72-813a-6ca1ed7a334e.jpg","hosting/Hosting-51177039/original/30adea42-8fd6-4079-a068-a4a9e1e4b11e.jpeg","hosting/Hosting-51177039/original/1e4a04e0-8ec8-4cc4-9f21-d0e589bc6b25.jpeg"]},
+{n:3,name:"산음리 968 (1호)",region:"양평",rating:"4.98",rev:99,link:"https://www.airbnb.co.kr/rooms/918486624298735199?check_in=2026-12-25&check_out=2026-12-27&adults=6",
+ tags:["침실 3","욕실 2","최대 6명","산음휴양림","화덕"],
+ pts:["기본 4인 + 2인 추가(1인 1박 2만원)","숯불 3만원 / 장작 2만원","수영장은 여름(6월중순~8월)만 운영","슈퍼호스트"],
+ imgs:["miso/Hosting-918486624298735199/original/9c39e011-0158-4c16-a2b6-e756e30ed6e6.jpeg","hosting/Hosting-918486624298735199/original/ed5fced6-9ced-47cb-afde-e82909d4ec5f.jpeg","hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6OTE4NDg2NjI0Mjk4NzM1MTk5/original/5e6c479c-d197-4d6a-acff-20402814d3f8.jpeg","miso/Hosting-918486624298735199/original/8f3da267-1195-4353-8c76-cc593eece272.jpeg","miso/Hosting-918486624298735199/original/a3ca0a17-e3f8-4044-93be-8c309c00d10e.jpeg","miso/Hosting-918486624298735199/original/f017d934-87f7-4357-9fdc-c734dcdc4f19.jpeg","miso/Hosting-918486624298735199/original/9b89c993-0763-4d51-99f1-6d12b394c048.jpeg"]},
+{n:4,name:"숲과 고요함이 머무는 프라이빗 독채",region:"연천",rating:"5.0",rev:12,link:"https://www.airbnb.co.kr/rooms/1674978260405084095?check_in=2026-12-25&check_out=2026-12-27&adults=6",
+ tags:["침실 3","욕실 2.5","최대 6명","3층 독채","화덕"],
+ pts:["기본 4인, 추가 1인 1.5만원","바베큐 2만원 / 불멍 2만원 (2일 전 신청)","후기 12개로 적은 편","<span class='warn'>편의시설에 '온수 이용불가'로 표기됨 — 예약 전 호스트에게 확인 필요</span>"],
+ imgs:["hosting/Hosting-1674978260405084095/original/6781bba6-5259-4c0d-8dc4-a922d7133f51.png","hosting/Hosting-1674978260405084095/original/8dabe80c-b917-480b-934e-d52d1cbc1957.jpeg","hosting/Hosting-1674978260405084095/original/c9ced0e3-22c0-46de-b840-2fb6efba140e.png","hosting/Hosting-1674978260405084095/original/83f6ee85-d494-4faf-90c0-0729d36d91c9.jpeg","hosting/Hosting-1674978260405084095/original/1f8141b6-fe55-4d33-a95a-8a93d5b08960.jpeg","hosting/Hosting-1674978260405084095/original/3de9d654-f325-490d-aba6-a671d9ad627a.jpeg","hosting/Hosting-1674978260405084095/original/ef8d282c-52a0-48e4-b150-40025624ea96.jpeg"]},
+{n:5,name:"KM Villa (고려산 전원별장)",region:"강화도",rating:"4.91",rev:173,link:"https://www.airbnb.co.kr/rooms/21857798?check_in=2026-12-25&check_out=2026-12-27&adults=6",
+ tags:["침실 3","욕실 2","최대 12명","지열난방","노래방"],
+ pts:["침대보다 에어매트 위주 구성","노래방 1시간 1만원","마을회관 무료 대형 주차장","실내 금연·반려동물 불가"],
+ imgs:["hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MjE4NTc3OTg%3D/original/d5a28e40-999c-4547-aba7-029dfed9f99a.jpeg","867a0141-1ace-4dd6-a9b6-aa79a6dacf71.jpg","91fc881b-936d-4b3c-a06d-224272812579.jpg","381ed446-58df-4e2c-9126-75c032b4b121.jpg","fee32d17-f568-47fa-984c-f0247a8a3e52.jpg","5b340b00-97df-45aa-a706-e58757d68015.jpg","d1ae1c19-3048-40d0-a3d8-fb374fa17afb.jpg"]},
+{n:6,name:"소나무그늘하우스",region:"강화도",rating:"5.0",rev:26,link:"https://www.airbnb.co.kr/rooms/1156420134032119695",
+ tags:["침실 3","욕실 2","최대 8명","타운하우스","별도 다이닝룸"],
+ pts:["바베큐 세팅비 3만원(사전 문의)","지하수라 정수기 없음 — 생수 준비","개인 세면도구 지참","원본 링크에 날짜가 없어 요금 확인 필요"],
+ imgs:["hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTE1NjQyMDEzNDAzMjExOTY5NQ%3D%3D/original/650dd9a1-9a6a-49b2-af7b-0b60a033f7b3.jpeg","hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTE1NjQyMDEzNDAzMjExOTY5NQ%3D%3D/original/0ab7cc73-9007-4249-9a0e-690430c61696.jpeg","hosting/Hosting-1156420134032119695/original/309450be-5092-4deb-9877-74ef8ed5ae8a.jpeg","hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTE1NjQyMDEzNDAzMjExOTY5NQ%3D%3D/original/ef3f03c6-de82-4ba6-8130-f520851b7b32.jpeg","hosting/Hosting-1156420134032119695/original/d7dfbd23-568f-4dea-8786-03edd5d3cab4.jpeg","hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTE1NjQyMDEzNDAzMjExOTY5NQ%3D%3D/original/f3ff5542-4a75-4f38-859c-19670b774e87.jpeg","hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTE1NjQyMDEzNDAzMjExOTY5NQ%3D%3D/original/b9fb8e5e-0c80-4234-99ad-fa2444a78064.jpeg"]},
+{n:7,name:"마마스 앤 파파스",region:"가평",rating:"4.89",rev:38,link:"https://www.airbnb.co.kr/rooms/1298445229010059156?check_in=2026-12-25&check_out=2026-12-27&adults=6",
+ tags:["침실 3","욕실 2.5","최대 10명","계곡 인접","보드게임"],
+ pts:["바베큐 3만원 / 불멍(참나무) 3만원","실내에서 고기 굽기 불가, 전체 금연","주차 최대 7대","슈퍼호스트"],
+ imgs:["hosting/Hosting-1298445229010059156/original/ed5619e8-2180-4d4b-b7df-b77f3b16bd01.jpeg","hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTI5ODQ0NTIyOTAxMDA1OTE1Ng==/original/03184e12-ec6b-402b-b81e-fa6f7a57c63a.jpeg","hosting/Hosting-1298445229010059156/original/bdf17378-d311-4177-a02e-51d5156e6061.jpeg","hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTI5ODQ0NTIyOTAxMDA1OTE1Ng==/original/d2a7bc1e-faa5-4843-a138-c0afec96d8ad.png","hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTI5ODQ0NTIyOTAxMDA1OTE1Ng==/original/450709e7-cd70-4f12-bbe1-0b9e3b943367.jpeg","hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTI5ODQ0NTIyOTAxMDA1OTE1Ng==/original/c4ae0e2f-208e-48a6-accd-95284f2b277d.jpeg","hosting/Hosting-1298445229010059156/original/c906cec9-46c0-4e95-adba-3ce40a729731.jpeg"]}
+];
+const url=p=>B+p+D;
+const list=document.getElementById("list"),lb=document.getElementById("lb");
+rooms.forEach(r=>{
+  const c=document.createElement("article");c.className="card";
+  const has=r.imgs.length>0;
+  c.innerHTML=`
+  <div class="main"><span class="num">${r.n}</span>${has?`<img src="${url(r.imgs[0])}" alt="${r.name}" loading="lazy">`:`<div class="noimg">${r.note}</div>`}</div>
+  ${has?`<div class="thumbs">${r.imgs.map((p,i)=>`<img src="${url(p)}" data-i="${i}" class="${i?'':'on'}" loading="lazy" alt="">`).join("")}</div>`:""}
+  <div class="body">
+    <h2>${r.name}</h2>
+    <div class="meta">${r.region}${r.rating?` · <span class="rate">★ ${r.rating}</span> (후기 ${r.rev}개)`:""}</div>
+    <div class="tags">${r.tags.map(t=>`<span>${t}</span>`).join("")}</div>
+    ${r.pts.length?`<ul>${r.pts.map(t=>`<li>${t}</li>`).join("")}</ul>`:""}
+    <a class="btn" href="${r.link}" target="_blank" rel="noopener">${r.btn||"에어비앤비에서 보기"}</a>
+  </div>`;
+  if(has){
+    const big=c.querySelector(".main img");
+    c.querySelectorAll(".thumbs img").forEach(t=>t.onclick=()=>{
+      big.src=url(r.imgs[t.dataset.i]);
+      c.querySelectorAll(".thumbs img").forEach(x=>x.classList.remove("on"));t.classList.add("on");
+    });
+    c.querySelector(".main").onclick=()=>{lb.querySelector("img").src=big.src.replace("im_w=720","im_w=1440");lb.classList.add("show")};
+  }
+  list.appendChild(c);
+});
+lb.onclick=()=>lb.classList.remove("show");
+document.addEventListener("keydown",e=>{if(e.key==="Escape")lb.classList.remove("show")});
+</script>
+</body>
+</html>
